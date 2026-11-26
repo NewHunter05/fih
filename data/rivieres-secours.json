@@ -1,0 +1,98 @@
+[
+  {
+    "id": "O937251002",
+    "nom": "Le Dropt",
+    "lieu": "Loubens (33)",
+    "station": "Le Dropt à Loubens",
+    "departement": "Gironde",
+    "latitude": 44.6319,
+    "longitude": -0.0336,
+    "station_debit": "O937251002",
+    "station_temperature": "05079100",
+    "note_temperature": ""
+  },
+  {
+    "id": "S224251001",
+    "nom": "La Grande Leyre",
+    "lieu": "Salles (33)",
+    "station": "La Grande Leyre à Salles",
+    "departement": "Gironde",
+    "latitude": 44.5478,
+    "longitude": -0.8713,
+    "station_debit": "S224251001",
+    "station_temperature": "05191900",
+    "note_temperature": "Température de l'eau mesurée à Belin-Béliet, quelques km en amont."
+  },
+  {
+    "id": "S114000201",
+    "nom": "La Jalle de Castelnau",
+    "lieu": "Castelnau-de-Médoc (33)",
+    "station": "La Jalle de Castelnau à Castelnau-de-Médoc",
+    "departement": "Gironde",
+    "latitude": 45.031,
+    "longitude": -0.7851,
+    "station_debit": "S114000201",
+    "station_temperature": "05184900",
+    "note_temperature": "Température de l'eau mesurée à Moulis-en-Médoc, en aval."
+  },
+  {
+    "id": "O957000101",
+    "nom": "Le Ciron",
+    "lieu": "Villandraut (33)",
+    "station": "Le Ciron à Villandraut",
+    "departement": "Gironde",
+    "latitude": 44.4541,
+    "longitude": -0.366,
+    "station_debit": "O957000101",
+    "station_temperature": "",
+    "note_temperature": ""
+  },
+  {
+    "id": "P726151001",
+    "nom": "L'Isle",
+    "lieu": "Abzac (33)",
+    "station": "L'Isle à Abzac",
+    "departement": "Gironde",
+    "latitude": 45.0219,
+    "longitude": -0.1261,
+    "station_debit": "P726151001",
+    "station_temperature": "",
+    "note_temperature": ""
+  },
+  {
+    "id": "P846251001",
+    "nom": "La Dronne",
+    "lieu": "Coutras (33)",
+    "station": "La Dronne à Coutras",
+    "departement": "Gironde",
+    "latitude": 45.042,
+    "longitude": -0.1323,
+    "station_debit": "P846251001",
+    "station_temperature": "",
+    "note_temperature": ""
+  },
+  {
+    "id": "P555001001",
+    "nom": "La Dordogne",
+    "lieu": "Pessac-sur-Dordogne (33)",
+    "station": "La Dordogne à Pessac-sur-Dordogne",
+    "departement": "Gironde",
+    "latitude": 44.8212,
+    "longitude": 0.078,
+    "station_debit": "P555001001",
+    "station_temperature": "",
+    "note_temperature": ""
+  },
+  {
+    "id": "O919001001",
+    "nom": "La Garonne",
+    "lieu": "La Réole (33)",
+    "station": "La Garonne à la Réole",
+    "departement": "Gironde",
+    "latitude": 44.5793,
+    "longitude": -0.0346,
+    "station_debit": "O919001001",
+    "station_temperature": "",
+    "note_temperature": ""
+  }
+]

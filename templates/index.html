@@ -1,0 +1,294 @@
+{{/*
+  Page unique du site "Ça mord ?".
+
+  Ce fichier est un template Go (package html/template) :
+  - {{.Champ}}               affiche une valeur de DonneesPage (main.go) ;
+  - {{if ...}} ... {{end}}    affiche un bloc seulement si la condition est vraie ;
+  - {{range ...}} ... {{end}} répète un bloc pour chaque élément d'une liste ;
+  - {{num ...}}, {{date ...}} appellent les fonctions définies dans main.go (fonctionsTemplate).
+  html/template échappe automatiquement les valeurs : un texte tapé par
+  l'utilisateur ne peut pas injecter du HTML ou du JavaScript dans la page.
+
+  Les commentaires écrits comme celui-ci ne sont pas envoyés au navigateur.
+*/}}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  {{/* Indispensable pour un affichage correct sur mobile. */}}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fih 🥀 ? — Poissons Poissons Poissons</title>
+  {{/* Icône affichée dans l'onglet du navigateur. */}}
+  <link rel="icon" type="image/gif" href="/static/img/favicon.gif">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+{{/* ===================== Écran de chargement =====================
+     Caché par défaut (hidden) ; static/app.js l'affiche à l'envoi du formulaire,
+     le temps que le serveur interroge les API (jusqu'à ~20 s).
+     role="status" : les lecteurs d'écran annoncent le message. */}}
+<div class="chargement" id="chargement" role="status" aria-live="polite" hidden>
+  <img src="/static/img/chargement.gif" alt="" width="220" height="220">
+  <p>Analyse de la rivière en cours…</p>
+  <small>Récupération des mesures et de la météo</small>
+</div>
+
+{{/* ===================== En-tête (bandeau bleu) ===================== */}}
+<header class="hero">
+  <div class="conteneur">
+    <h1 class="logo">Fih 🥀?</h1>
+    <h1>Les conditions sont-elles bonnes pour pêcher&nbsp;?</h1>
+    <p class="sous-titre">Un score sur 100 calculé à partir des vraies mesures de la rivière et de la météo.</p>
+  </div>
+  {{/* Vague décorative en bas du bandeau (dessin SVG, ignoré par les lecteurs d'écran). */}}
+  <svg class="vague" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,40 C240,80 480,0 720,30 C960,60 1200,10 1440,40 L1440,80 L0,80 Z"></path>
+  </svg>
+</header>
+
+<main class="conteneur">
+
+  {{/* ===================== Formulaire =====================
+       method="get" : les valeurs sont envoyées dans l'URL, ce qui permet
+       de partager ou d'actualiser une page de résultat.
+       autocomplete="off" : désactive les suggestions du navigateur,
+       remplacées par les nôtres (static/app.js). */}}
+  <form class="carte formulaire" method="get" action="/" autocomplete="off">
+
+    {{/* Champ "Poisson" : texte visible + identifiant caché + liste de suggestions.
+         data-type indique au JavaScript quel type de suggestions demander.
+         Les attributs role/aria-* rendent l'autocomplétion accessible aux lecteurs d'écran. */}}
+    <div class="champ" data-type="poisson">
+      <label for="poisson_texte">Poisson <small>{{.NbPoissons}} espèces</small></label>
+      <input id="poisson_texte" name="poisson_texte" type="text" value="{{.PoissonTxt}}"
+             placeholder="Ex : truite, brochet, carpe…" required
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste-poisson">
+      <input type="hidden" name="poisson" value="{{.PoissonID}}">
+      <ul class="suggestions" id="liste-poisson" role="listbox" hidden></ul>
+    </div>
+
+    {{/* Champ "Rivière" : même principe. Le nombre de stations n'est affiché
+         que lorsque la liste complète de France est chargée. */}}
+    <div class="champ" data-type="riviere">
+      <label for="riviere_texte">Rivière ou ville
+        {{if .Etat.Complete}}<small>{{milliers .Etat.Nombre}} stations en France</small>{{end}}</label>
+      <input id="riviere_texte" name="riviere_texte" type="text" value="{{.RiviereTxt}}"
+             placeholder="Ex : Garonne, Loire Orléans, Dordogne…" required
+             role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste-riviere">
+      <input type="hidden" name="riviere" value="{{.RiviereID}}">
+      <ul class="suggestions" id="liste-riviere" role="listbox" hidden></ul>
+    </div>
+
+    <button type="submit">Analyser</button>
+  </form>
+
+  {{/* ===================== Messages ===================== */}}
+  {{/* Liste des rivières en cours de chargement ou réduite (Hub'Eau indisponible). */}}
+  {{if .Etat.Message}}<p class="info-bandeau">⏳ {{.Etat.Message}}</p>{{end}}
+  {{/* Poisson ou rivière introuvable. */}}
+  {{if .Erreur}}<p class="alerte">{{.Erreur}}</p>{{end}}
+  {{/* Texte libre interprété (ex : « trute » → Truite fario). $i est l'index :
+       on met un séparateur " · " avant chaque élément sauf le premier. */}}
+  {{if .Corrections}}<p class="correction">🔎 Recherche interprétée :
+    {{range $i, $c := .Corrections}}{{if $i}} · {{end}}{{$c}}{{end}}</p>{{end}}
+
+  {{/* ===================== Classement (page d'accueil seulement) =====================
+       Calculé en arrière-plan par le package classement. Les valeurs Pret / EnCours
+       valent false quand un formulaire a été envoyé : la section n'est alors pas affichée.
+       Un onglet par famille ; static/app.js gère le changement d'onglet. */}}
+  {{with .Classement}}{{if or .Pret .EnCours}}
+  <section class="carte classement" aria-labelledby="titre-classement">
+    <h2 id="titre-classement">🏆 Top 10 des coins de pêche par famille</h2>
+    {{if .Pret}}
+      <p class="classement-info">Conditions actuelles sur {{milliers .NbStation}} stations de métropole · mis à jour le {{date .CalculeA}}{{if .EnCours}} (mise à jour en cours…){{end}}.
+        Clique sur un coin pour voir le détail.</p>
+
+      {{/* Onglets : un bouton par famille. */}}
+      <div class="onglets" role="tablist">
+        {{range $i, $f := .Familles}}
+        <button type="button" role="tab" id="onglet-{{$i}}" aria-controls="famille-{{$i}}"
+                aria-selected="{{if $i}}false{{else}}true{{end}}">{{$f.Nom}}</button>
+        {{end}}
+      </div>
+
+      {{/* Panneaux : un tableau par famille (seul le premier est visible au départ). */}}
+      {{range $i, $f := .Familles}}
+      <div class="panneau" role="tabpanel" id="famille-{{$i}}" aria-labelledby="onglet-{{$i}}" {{if $i}}hidden{{end}}>
+        {{if $f.Entrees}}
+        <ol class="top">
+          {{range $f.Entrees}}
+          <li>
+            <a href="/?poisson={{.Poisson.ID}}&riviere={{.Riviere.ID}}">
+              <span class="rang rang-{{.Rang}}">{{.Rang}}</span>
+              <span class="top-lieu">
+                <strong>{{.Riviere.Nom}}</strong>
+                <small>{{.Riviere.Lieu}} · {{.Poisson.Nom}}</small>
+              </span>
+              <span class="top-mesures">
+                <span title="{{if .TempEstimee}}Température estimée à partir de l'air{{else}}Température mesurée{{end}}">🌡️ {{if .TempEstimee}}≈{{end}}{{num .TempEau 1}} °C</span>
+                <span>💨 {{num .Vent 0}} km/h</span>
+              </span>
+              <span class="pastille pastille-{{.Classe}}">{{.Score}}</span>
+            </a>
+          </li>
+          {{end}}
+        </ol>
+        {{else}}
+        <p class="classement-info">Aucun coin avec assez de données pour cette famille en ce moment.</p>
+        {{end}}
+      </div>
+      {{end}}
+
+      <p class="note-classement">≈ : température de l'eau <strong>estimée</strong> à partir de la température moyenne
+        de l'air des 7 derniers jours (eau ≈ 5 + 0,75 × air, Stefan &amp; Preud'homme, 1993), car la plupart des sondes
+        Hub'Eau ne publient pas en continu. Précision de l'ordre de ±2 à 3 °C. Une vraie mesure est utilisée quand elle existe.
+        Une seule station par cours d'eau.</p>
+    {{else}}
+      <p class="classement-info">⏳ Classement en cours de calcul (quelques minutes au démarrage du site)… Actualise la page dans un moment.</p>
+    {{end}}
+  </section>
+  {{end}}{{end}}
+
+  {{/* ===================== Résultat (seulement après envoi du formulaire) ===================== */}}
+  {{if .AResultat}}
+  {{/* $r : raccourci pour .Resultat, plus lisible dans la suite. */}}
+  {{$r := .Resultat}}
+  <section class="resultat">
+
+    {{/* --- Carte du score : jauge circulaire + verdict ---
+         La classe score-excellent / score-bon / ... choisit la couleur (style.css).
+         La variable CSS --valeur (0 à 100) règle le remplissage de la jauge. */}}
+    <div class="carte score score-{{$r.Classe}}">
+      <div class="jauge" style="--valeur: {{if $r.Disponible}}{{$r.Score}}{{else}}0{{end}}">
+        <div class="jauge-centre">
+          {{if $r.Disponible}}
+            <strong>{{$r.Score}}</strong><small>/100</small>
+          {{else}}
+            {{/* Pas assez de données : on affiche "?" plutôt qu'un score inventé. */}}
+            <strong>?</strong>
+          {{end}}
+        </div>
+      </div>
+      <h2>{{$r.Verdict}}</h2>
+      <p class="contexte">{{.Poisson.Nom}} · {{.Riviere.Nom}}, {{.Riviere.Lieu}}</p>
+      <p class="station">Station : {{.Riviere.Station}}</p>
+      {{/* Avertissement réglementaire (saumon, truite de mer, espèces invasives). */}}
+      {{if .Poisson.Remarque}}<p class="remarque">⚠️ {{.Poisson.Remarque}}</p>{{end}}
+      {{/* Message si des critères manquent. */}}
+      {{if $r.Message}}<p class="info">{{$r.Message}}</p>{{end}}
+      <p class="horodatage">Calculé le {{date .CalculeA}}</p>
+    </div>
+
+    {{/* --- Détail du score : une ligne par critère --- */}}
+    <div class="carte criteres">
+      <h3>Détail du score</h3>
+      <ul>
+        {{range $r.Criteres}}
+        {{/* Dans un range, "." désigne le critère en cours. */}}
+        <li class="critere {{if not .Disponible}}absent{{end}}">
+          <div class="critere-tete">
+            {{/* Étiquette "scientifique" / "empirique" / "pratique" : solidité du critère. */}}
+            <span class="critere-nom">{{.Nom}} <span class="nature nature-{{.Nature}}">{{.Nature}}</span></span>
+            {{if .Disponible}}
+              <span class="critere-note">{{.Note}}<small>/100</small></span>
+            {{else}}
+              <span class="badge">Indisponible</span>
+            {{end}}
+          </div>
+          {{if .Disponible}}
+            {{/* Barre de progression : sa largeur en % = la note. */}}
+            <div class="barre"><div style="width: {{.Note}}%"></div></div>
+            <p>{{.Explication}} <em>Poids : {{num .PoidsReel 0}} %</em></p>
+          {{else}}
+            <p>{{.Raison}}. <em>Critère retiré du calcul.</em></p>
+          {{end}}
+        </li>
+        {{end}}
+      </ul>
+    </div>
+
+  </section>
+
+  {{/* ===================== Données brutes =====================
+       Chaque carte est produite par le sous-template "donnee" (en bas du fichier).
+       "carte" (fonction de main.go) regroupe : titre, icône, mesure,
+       nombre de décimales, affichage du signe +. */}}
+  <section>
+    <h3 class="titre-section">Données utilisées</h3>
+    <div class="grille-donnees">
+      {{template "donnee" carte "Température de l'eau" "🌡️" .Conditions.TempEau 1 false}}
+      {{template "donnee" carte "Débit" "🌊" .Conditions.Debit 2 false}}
+      {{template "donnee" carte "Variation du débit" "📈" .Conditions.VariationDebit 1 true}}
+      {{/* Hauteur d'eau : affichée seulement si elle a servi (station sans débit). */}}
+      {{if .Conditions.Hauteur.Disponible}}
+      {{template "donnee" carte "Hauteur d'eau" "📏" .Conditions.Hauteur 2 false}}
+      {{template "donnee" carte "Variation de hauteur" "📈" .Conditions.VariationHauteur 0 true}}
+      {{end}}
+      {{template "donnee" carte "Vent" "💨" .Conditions.Vent 1 false}}
+      {{template "donnee" carte "Rafales" "🌬️" .Conditions.Rafales 0 false}}
+      {{template "donnee" carte "Pression" "⏲️" .Conditions.Pression 0 false}}
+      {{template "donnee" carte "Variation de pression" "↕️" .Conditions.VariationPression 1 true}}
+    </div>
+    {{/* Précision si la sonde de température n'est pas au même endroit que la station. */}}
+    {{if .Riviere.NoteTemperature}}<p class="note">ℹ️ {{.Riviere.NoteTemperature}}</p>{{end}}
+  </section>
+
+  {{/* ===================== Méthode et sources =====================
+       <details> crée un bloc dépliable ; "open" le rend ouvert par défaut. */}}
+  <details class="carte methode" open>
+    <summary>Comment est calculé le score ? <span>({{.Poisson.Nom}}, <em>{{.Poisson.NomScientifique}}</em>)</span></summary>
+    <p>{{.Poisson.Description}}</p>
+    <ul>
+      <li><span class="nature nature-scientifique">scientifique</span>
+        <strong>Température de l'eau (60 %)</strong> : note maximale dans la plage optimale publiée
+        ({{num .Poisson.TempOptMin 0}}–{{num .Poisson.TempOptMax 0}} °C), nulle à la limite haute de résistance
+        ({{num .Poisson.TempMax 0}} °C). Sous l'optimum, la note baisse jusqu'à 0 °C.
+        <br><small class="source">Source : {{.Poisson.SourceTemperature}}</small></li>
+      <li><span class="nature nature-empirique">empirique</span>
+        <strong>Évolution du débit (25 %)</strong> : une montée rapide des eaux (crue) rend l'eau trouble et le courant fort.
+        Débit stable à ±15 % en 24 h ; si la station ne publie pas de débit, la hauteur d'eau est utilisée (stable à ±5 cm).
+        Ces seuils sont des choix du site, pas des valeurs publiées.</li>
+      <li><span class="nature nature-pratique">pratique</span>
+        <strong>Vent (15 %)</strong> : gêne pour lancer et détecter les touches. Idéal sous 20 km/h, note nulle à 50 km/h (choix du site).</li>
+      <li><span class="nature nature-info">non utilisé</span>
+        <strong>Pression atmosphérique</strong> : affichée pour information seulement. Les études qui l'ont testée
+        n'ont pas trouvé d'effet direct sur l'activité des poissons.</li>
+    </ul>
+    <p>Les plages de température sont des optimums physiologiques (croissance, survie) mesurés en laboratoire ou dans la nature.
+    Elles indiquent quand le poisson est en forme, pas une garantie de touches.
+    Si une donnée manque ou est trop ancienne, le critère est retiré et les poids des autres sont réajustés : aucune valeur n'est inventée.</p>
+  </details>
+  {{end}}{{/* fin de {{if .AResultat}} */}}
+
+</main>
+
+{{/* ===================== Pied de page : sources des données ===================== */}}
+<footer class="conteneur">
+  <p>Données : <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> (vent, pression) et
+  <a href="https://hubeau.eaufrance.fr" target="_blank" rel="noopener">Hub'Eau</a> (stations, débit, hauteur et température de l'eau).</p>
+</footer>
+{{/* Script d'autocomplétion, chargé en fin de page (les champs existent déjà). */}}
+<script src="/static/app.js"></script>
+
+</body>
+</html>
+
+{{/* ===================== Sous-template "donnee" =====================
+     Affiche une carte de donnée. Il reçoit la map créée par la fonction "carte" :
+     .Titre, .Icone, .M (la Mesure), .Dec (décimales), .Signe (afficher le +).
+     Si la mesure est indisponible : badge "Indisponible" + raison. */}}
+{{define "donnee"}}
+<div class="donnee {{if not .M.Disponible}}absent{{end}}">
+  <span class="donnee-icone" aria-hidden="true">{{.Icone}}</span>
+  <span class="donnee-titre">{{.Titre}}</span>
+  {{if .M.Disponible}}
+    <span class="donnee-valeur">{{if .Signe}}{{signe .M.Valeur .Dec}}{{else}}{{num .M.Valeur .Dec}}{{end}} <small>{{.M.Unite}}</small></span>
+    {{/* "with" n'affiche le bloc que si la date n'est pas vide ; "." vaut alors la date formatée. */}}
+    <span class="donnee-source">{{.M.Source}}{{with date .M.Date}} · {{.}}{{end}}</span>
+  {{else}}
+    <span class="badge">Indisponible</span>
+    <span class="donnee-source">{{.M.Raison}}</span>
+  {{end}}
+</div>
+{{end}}

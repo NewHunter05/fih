@@ -1,0 +1,403 @@
+[
+  {
+    "id": "truite-fario",
+    "nom": "Truite fario",
+    "nom_scientifique": "Salmo trutta",
+    "autres_noms": [
+      "truite",
+      "truite commune",
+      "fario"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 4,
+    "temp_opt_max": 19,
+    "temp_max": 25,
+    "source_temperature": "Optimum : Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I. Limite haute (létale en 7 jours) : Environment Agency (2008), rapport SCHO1008BOUE (d'après Elliott & Elliott).",
+    "description": "Espèce d'eaux fraîches et oxygénées. Croissance maximale vers 13 °C.",
+    "remarque": ""
+  },
+  {
+    "id": "truite-de-mer",
+    "nom": "Truite de mer",
+    "nom_scientifique": "Salmo trutta",
+    "autres_noms": [
+      "truite",
+      "truite migratrice"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 4,
+    "temp_opt_max": 19,
+    "temp_max": 25,
+    "source_temperature": "Même espèce que la truite fario. Optimum : Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I. Limite haute : Environment Agency (2008), rapport SCHO1008BOUE (d'après Elliott & Elliott).",
+    "description": "Forme migratrice de la truite commune.",
+    "remarque": "Pêche très réglementée (périodes, quotas, déclaration des captures)."
+  },
+  {
+    "id": "truite-arc-en-ciel",
+    "nom": "Truite arc-en-ciel",
+    "nom_scientifique": "Oncorhynchus mykiss",
+    "autres_noms": [
+      "truite",
+      "arc en ciel",
+      "aec"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 10,
+    "temp_opt_max": 22,
+    "temp_max": 30,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I (limite haute = haut de la zone critique).",
+    "description": "Truite introduite, plus tolérante à la chaleur que la fario.",
+    "remarque": ""
+  },
+  {
+    "id": "saumon-atlantique",
+    "nom": "Saumon atlantique",
+    "nom_scientifique": "Salmo salar",
+    "autres_noms": [
+      "saumon"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 6,
+    "temp_opt_max": 20,
+    "temp_max": 28,
+    "source_temperature": "Optimum : Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I. Limite haute (létale en 7 jours, tacons) : Environment Agency (2008), rapport SCHO1008BOUE (d'après Elliott & Elliott).",
+    "description": "Grand migrateur des rivières atlantiques et de la Manche.",
+    "remarque": "Pêche très réglementée : vérifie la réglementation locale avant de pêcher."
+  },
+  {
+    "id": "ombre-commun",
+    "nom": "Ombre commun",
+    "nom_scientifique": "Thymallus thymallus",
+    "autres_noms": [
+      "ombre"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 4,
+    "temp_opt_max": 18,
+    "temp_max": 24,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Poisson exigeant des rivières fraîches et courantes.",
+    "remarque": ""
+  },
+  {
+    "id": "omble-de-fontaine",
+    "nom": "Omble de fontaine",
+    "nom_scientifique": "Salvelinus fontinalis",
+    "autres_noms": [
+      "omble",
+      "saumon de fontaine",
+      "fontinale"
+    ],
+    "famille": "Salmonidés",
+    "temp_opt_min": 8,
+    "temp_opt_max": 20,
+    "temp_max": 29,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Salmonidé introduit, d'eaux froides.",
+    "remarque": ""
+  },
+  {
+    "id": "brochet",
+    "nom": "Brochet",
+    "nom_scientifique": "Esox lucius",
+    "autres_noms": [
+      "bec de canard"
+    ],
+    "famille": "Carnassiers",
+    "temp_opt_min": 10,
+    "temp_opt_max": 24,
+    "temp_max": 31,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Carnassier des eaux calmes et herbeuses.",
+    "remarque": ""
+  },
+  {
+    "id": "sandre",
+    "nom": "Sandre",
+    "nom_scientifique": "Sander lucioperca",
+    "autres_noms": [],
+    "famille": "Carnassiers",
+    "temp_opt_min": 12,
+    "temp_opt_max": 30,
+    "temp_max": 35,
+    "source_temperature": "Optimum : Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I (d'après Hokanson 1977). Limite haute : Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes) (CTmax 35,4 °C, Willemsen 1977).",
+    "description": "Carnassier qui supporte bien l'eau un peu trouble.",
+    "remarque": ""
+  },
+  {
+    "id": "perche",
+    "nom": "Perche",
+    "nom_scientifique": "Perca fluviatilis",
+    "autres_noms": [
+      "perche commune",
+      "perchette"
+    ],
+    "famille": "Carnassiers",
+    "temp_opt_min": 16,
+    "temp_opt_max": 27,
+    "temp_max": 34,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Chasse en banc dans des eaux tempérées.",
+    "remarque": ""
+  },
+  {
+    "id": "black-bass",
+    "nom": "Black-bass",
+    "nom_scientifique": "Micropterus salmoides",
+    "autres_noms": [
+      "achigan",
+      "achigan a grande bouche",
+      "bass"
+    ],
+    "famille": "Carnassiers",
+    "temp_opt_min": 20,
+    "temp_opt_max": 26,
+    "temp_max": 34,
+    "source_temperature": "Optimum : Tidwell (2001), Kentucky State Univ. (optimum de croissance ≈ 26 °C, bon à 20 °C). Limite haute : Storms (1986), CL50 96 h = 34,1 °C (jeunes stades).",
+    "description": "Carnassier d'eaux chaudes et calmes.",
+    "remarque": ""
+  },
+  {
+    "id": "silure-glane",
+    "nom": "Silure glane",
+    "nom_scientifique": "Silurus glanis",
+    "autres_noms": [
+      "silure"
+    ],
+    "famille": "Carnassiers",
+    "temp_opt_min": 12,
+    "temp_opt_max": 28,
+    "temp_max": 32,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Très grand carnassier des grands cours d'eau.",
+    "remarque": ""
+  },
+  {
+    "id": "gremille",
+    "nom": "Grémille",
+    "nom_scientifique": "Gymnocephalus cernua",
+    "autres_noms": [
+      "perche goujonniere"
+    ],
+    "famille": "Carnassiers",
+    "temp_opt_min": 15,
+    "temp_opt_max": 25,
+    "temp_max": 31,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Petite cousine de la perche, vit près du fond.",
+    "remarque": ""
+  },
+  {
+    "id": "carpe-commune",
+    "nom": "Carpe commune",
+    "nom_scientifique": "Cyprinus carpio",
+    "autres_noms": [
+      "carpe",
+      "carpe miroir",
+      "carpe cuir"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 15,
+    "temp_opt_max": 32,
+    "temp_max": 41,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I (limite haute = haut de la zone critique).",
+    "description": "Espèce d'eaux chaudes, peu active en eau froide.",
+    "remarque": ""
+  },
+  {
+    "id": "amour-blanc",
+    "nom": "Amour blanc",
+    "nom_scientifique": "Ctenopharyngodon idella",
+    "autres_noms": [
+      "carpe amour",
+      "carpe chinoise"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 20,
+    "temp_opt_max": 30,
+    "temp_max": 39,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Herbivore introduit, actif surtout en eau chaude.",
+    "remarque": ""
+  },
+  {
+    "id": "tanche",
+    "nom": "Tanche",
+    "nom_scientifique": "Tinca tinca",
+    "autres_noms": [],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 20,
+    "temp_opt_max": 26,
+    "temp_max": 39,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Vit dans les eaux calmes et envasées.",
+    "remarque": ""
+  },
+  {
+    "id": "breme-commune",
+    "nom": "Brème commune",
+    "nom_scientifique": "Abramis brama",
+    "autres_noms": [
+      "breme"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 10,
+    "temp_opt_max": 26,
+    "temp_max": 35,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Vit en bancs dans les eaux lentes et profondes.",
+    "remarque": ""
+  },
+  {
+    "id": "breme-bordeliere",
+    "nom": "Brème bordelière",
+    "nom_scientifique": "Blicca bjoerkna",
+    "autres_noms": [
+      "breme",
+      "bordeliere",
+      "petite breme"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 16,
+    "temp_opt_max": 25,
+    "temp_max": 35,
+    "source_temperature": "Optimum : Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes). Limite haute non publiée pour cette espèce : valeur de la brème commune reprise.",
+    "description": "Petite brème des eaux lentes.",
+    "remarque": ""
+  },
+  {
+    "id": "gardon",
+    "nom": "Gardon",
+    "nom_scientifique": "Rutilus rutilus",
+    "autres_noms": [
+      "gardon commun"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 12,
+    "temp_opt_max": 25,
+    "temp_max": 31,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Poisson blanc très répandu.",
+    "remarque": ""
+  },
+  {
+    "id": "rotengle",
+    "nom": "Rotengle",
+    "nom_scientifique": "Scardinius erythrophthalmus",
+    "autres_noms": [
+      "gardon rouge"
+    ],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 14,
+    "temp_opt_max": 28,
+    "temp_max": 38,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Proche du gardon, aime les eaux calmes et herbeuses.",
+    "remarque": ""
+  },
+  {
+    "id": "ablette",
+    "nom": "Ablette",
+    "nom_scientifique": "Alburnus alburnus",
+    "autres_noms": [],
+    "famille": "Cyprinidés d'eau calme",
+    "temp_opt_min": 20,
+    "temp_opt_max": 30,
+    "temp_max": 35,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes). Attention : Elliott (1981) donne un optimum plus bas (jusqu'à 20 °C), les sources divergent.",
+    "description": "Petit poisson de surface vivant en grands bancs.",
+    "remarque": ""
+  },
+  {
+    "id": "chevesne",
+    "nom": "Chevesne",
+    "nom_scientifique": "Squalius cephalus",
+    "autres_noms": [
+      "chevaine",
+      "cabot",
+      "meunier"
+    ],
+    "famille": "Cyprinidés d'eau vive",
+    "temp_opt_min": 14,
+    "temp_opt_max": 24,
+    "temp_max": 30,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Omnivore opportuniste des eaux courantes.",
+    "remarque": ""
+  },
+  {
+    "id": "barbeau-fluviatile",
+    "nom": "Barbeau fluviatile",
+    "nom_scientifique": "Barbus barbus",
+    "autres_noms": [
+      "barbeau"
+    ],
+    "famille": "Cyprinidés d'eau vive",
+    "temp_opt_min": 10,
+    "temp_opt_max": 24,
+    "temp_max": 32,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Vit sur les fonds de graviers des rivières courantes.",
+    "remarque": ""
+  },
+  {
+    "id": "vandoise",
+    "nom": "Vandoise",
+    "nom_scientifique": "Leuciscus leuciscus",
+    "autres_noms": [
+      "dard",
+      "vandoise commune"
+    ],
+    "famille": "Cyprinidés d'eau vive",
+    "temp_opt_min": 10,
+    "temp_opt_max": 25,
+    "temp_max": 32,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Poisson vif des eaux claires et courantes.",
+    "remarque": ""
+  },
+  {
+    "id": "goujon",
+    "nom": "Goujon",
+    "nom_scientifique": "Gobio gobio",
+    "autres_noms": [
+      "goujon commun"
+    ],
+    "famille": "Cyprinidés d'eau vive",
+    "temp_opt_min": 7,
+    "temp_opt_max": 30,
+    "temp_max": 36,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Petit poisson de fond des eaux courantes sableuses.",
+    "remarque": ""
+  },
+  {
+    "id": "vairon",
+    "nom": "Vairon",
+    "nom_scientifique": "Phoxinus phoxinus",
+    "autres_noms": [],
+    "famille": "Cyprinidés d'eau vive",
+    "temp_opt_min": 13,
+    "temp_opt_max": 25,
+    "temp_max": 31,
+    "source_temperature": "Elliott (1981), Some aspects of thermal stress on freshwater teleosts, tableau I.",
+    "description": "Petit poisson des eaux fraîches.",
+    "remarque": ""
+  },
+  {
+    "id": "perche-soleil",
+    "nom": "Perche soleil",
+    "nom_scientifique": "Lepomis gibbosus",
+    "autres_noms": [
+      "perche arc en ciel",
+      "calico"
+    ],
+    "famille": "Autres espèces",
+    "temp_opt_min": 12,
+    "temp_opt_max": 30,
+    "temp_max": 35,
+    "source_temperature": "Souchon & Tissot (2012), Knowl. Manag. Aquat. Ecosyst. 405:03, tableau III (adultes).",
+    "description": "Petite espèce introduite des eaux chaudes et calmes.",
+    "remarque": "Espèce susceptible de provoquer des déséquilibres biologiques : remise à l'eau interdite."
+  }
+]

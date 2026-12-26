@@ -20,10 +20,15 @@ import (
 // Taille des lots : assez grande pour limiter le nombre de requêtes,
 // assez petite pour que chaque réponse reste raisonnable.
 const (
-	TailleLotHubEau    = 50  // stations par requête de débit / hauteur
+	TailleLotHubEau    = 100 // stations par requête de débit / hauteur
 	TailleLotSondes    = 100 // sondes par requête de température
 	TailleLotOpenMeteo = 100 // points GPS par requête météo
 )
+
+// getJSONLot : comme getJSONSansCache, mais avec le client patient des lots.
+func getJSONLot(ctx context.Context, url string, dest any) error {
+	return getJSONOptions(ctx, clientLots, url, dest, false)
+}
 
 // requetesSimultanees limite le nombre de requêtes envoyées en même temps,
 // pour ne pas surcharger les API publiques.
@@ -108,34 +113,45 @@ func RecupererHydroEnLot(ctx context.Context, conds map[string]*modele.Condition
 	}
 }
 
-// observationsEnLot renvoie les observations des 26 dernières heures, rangées par station.
+// observationsEnLot renvoie, rangées par station, les observations utiles au calcul
+// de la variation sur 24 h. Pour alléger les réponses (et donc les rendre beaucoup
+// plus rapides), on ne demande pas les 26 dernières heures entières mais deux
+// petites fenêtres :
+//   - les 4 dernières heures (la dernière mesure, publiée avec jusqu'à 1 à 2 h de retard) ;
+//   - de 29 h à 23 h avant maintenant (la mesure d'il y a 24 h, à ±3 h près, voir variation).
 func observationsEnLot(ctx context.Context, codes []string, grandeur string) map[string][]observation {
 	res := map[string][]observation{}
 	var mu sync.Mutex // plusieurs lots remplissent "res" en même temps
-	debut := Maintenant().Add(-26 * time.Hour).UTC().Format("2006-01-02T15:04:05Z")
+	format := func(d time.Duration) string { return Maintenant().Add(-d).UTC().Format("2006-01-02T15:04:05Z") }
+	fenetres := []string{
+		"&date_debut_obs=" + format(4*time.Hour),
+		"&date_debut_obs=" + format(29*time.Hour) + "&date_fin_obs=" + format(23*time.Hour),
+	}
 
 	pourChaqueLot(enLots(codes, TailleLotHubEau), func(lot []string) {
-		url := fmt.Sprintf("%s/api/v2/hydrometrie/observations_tr?code_entite=%s&grandeur_hydro=%s&date_debut_obs=%s&size=20000&fields=code_station,date_obs,resultat_obs",
-			HubEauURL, strings.Join(lot, ","), grandeur, debut)
-		// On suit les pages suivantes (10 au maximum, par sécurité).
-		for page := 0; page < 10 && url != ""; page++ {
-			var rep reponseHydroLot
-			if err := getJSONSansCache(ctx, url, &rep); err != nil {
-				return // lot ignoré : ses stations resteront indisponibles
-			}
-			mu.Lock()
-			for _, d := range rep.Data {
-				if d.ResultatObs == nil {
-					continue
+		for _, fenetre := range fenetres {
+			url := fmt.Sprintf("%s/api/v2/hydrometrie/observations_tr?code_entite=%s&grandeur_hydro=%s%s&size=20000&fields=code_station,date_obs,resultat_obs",
+				HubEauURL, strings.Join(lot, ","), grandeur, fenetre)
+			// On suit les pages suivantes (10 au maximum, par sécurité).
+			for page := 0; page < 10 && url != ""; page++ {
+				var rep reponseHydroLot
+				if err := getJSONLot(ctx, url, &rep); err != nil {
+					break // fenêtre ignorée : les stations concernées resteront indisponibles
 				}
-				if t, err := time.Parse(time.RFC3339, d.DateObs); err == nil {
-					res[d.CodeStation] = append(res[d.CodeStation], observation{date: t, valeur: *d.ResultatObs})
+				mu.Lock()
+				for _, d := range rep.Data {
+					if d.ResultatObs == nil {
+						continue
+					}
+					if t, err := time.Parse(time.RFC3339, d.DateObs); err == nil {
+						res[d.CodeStation] = append(res[d.CodeStation], observation{date: t, valeur: *d.ResultatObs})
+					}
 				}
-			}
-			mu.Unlock()
-			url = ""
-			if rep.Next != nil {
-				url = *rep.Next
+				mu.Unlock()
+				url = ""
+				if rep.Next != nil {
+					url = *rep.Next
+				}
 			}
 		}
 	})
@@ -166,7 +182,7 @@ func TemperaturesEnLot(ctx context.Context, sondes []string) map[string]modele.M
 		url := fmt.Sprintf("%s/api/v1/temperature/chronique?code_station=%s&date_debut_mesure=%s&size=20000&fields=code_station,date_mesure_temp,heure_mesure_temp,resultat",
 			HubEauURL, strings.Join(lot, ","), debut)
 		var rep reponseTempLot
-		if err := getJSONSansCache(ctx, url, &rep); err != nil {
+		if err := getJSONLot(ctx, url, &rep); err != nil {
 			return
 		}
 		mu.Lock()
@@ -248,11 +264,11 @@ func MeteoEnLot(ctx context.Context, points []Point) []MeteoPoint {
 		if len(pos) == 1 {
 			// Pour un seul point, Open-Meteo renvoie un objet et non une liste.
 			var un reponseMeteoPoint
-			if err := getJSONSansCache(ctx, url, &un); err != nil {
+			if err := getJSONLot(ctx, url, &un); err != nil {
 				return
 			}
 			rep = []reponseMeteoPoint{un}
-		} else if err := getJSONSansCache(ctx, url, &rep); err != nil {
+		} else if err := getJSONLot(ctx, url, &rep); err != nil {
 			return
 		}
 

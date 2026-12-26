@@ -34,6 +34,10 @@ var Maintenant = time.Now
 // si une API ne répond pas.
 var client = &http.Client{Timeout: 15 * time.Second}
 
+// clientLots sert aux requêtes groupées du classement (api/lots.go) : elles
+// portent sur des dizaines de stations et peuvent mettre plus longtemps à répondre.
+var clientLots = &http.Client{Timeout: 90 * time.Second}
+
 // Réglages contre les erreurs temporaires (502, 503, 504...).
 // Ce sont des variables pour que les tests puissent raccourcir les attentes.
 var (
@@ -110,13 +114,13 @@ func (e erreurTemporaire) Error() string { return e.msg }
 // getJSON fait un GET (avec cache et nouvelles tentatives) et décode le JSON dans dest.
 // dest doit être un pointeur vers une structure (ex : &rep).
 func getJSON(ctx context.Context, url string, dest any) error {
-	return getJSONOptions(ctx, url, dest, true)
+	return getJSONOptions(ctx, client, url, dest, true)
 }
 
 // getJSONSansCache sert aux gros téléchargements (référentiel des stations),
 // qu'il serait inutile de garder en mémoire.
 func getJSONSansCache(ctx context.Context, url string, dest any) error {
-	return getJSONOptions(ctx, url, dest, false)
+	return getJSONOptions(ctx, client, url, dest, false)
 }
 
 // GetJSONSansCache est la version publique (avec majuscule) de getJSONSansCache,
@@ -127,7 +131,7 @@ func GetJSONSansCache(ctx context.Context, url string, dest any) error {
 }
 
 // getJSONOptions fait tout le travail : cache, tentatives, décodage.
-func getJSONOptions(ctx context.Context, url string, dest any, avecCache bool) error {
+func getJSONOptions(ctx context.Context, c *http.Client, url string, dest any, avecCache bool) error {
 	// 1. Réponse déjà en cache ? On la renvoie sans appeler l'API.
 	if avecCache {
 		if corps, ok := lireCache(url); ok {
@@ -139,7 +143,7 @@ func getJSONOptions(ctx context.Context, url string, dest any, avecCache bool) e
 	var corps []byte
 	var err error
 	for i := 0; i < NbTentatives; i++ {
-		corps, err = getUneFois(ctx, url)
+		corps, err = getUneFois(ctx, c, url)
 
 		// On s'arrête si ça a marché, ou si l'erreur est définitive.
 		// errors.As vérifie si "err" est une erreurTemporaire.
@@ -176,7 +180,7 @@ func getJSONOptions(ctx context.Context, url string, dest any, avecCache bool) e
 
 // getUneFois fait UNE requête HTTP GET et renvoie le corps de la réponse.
 // Elle classe les erreurs en temporaires (à retenter) ou définitives.
-func getUneFois(ctx context.Context, url string) ([]byte, error) {
+func getUneFois(ctx context.Context, c *http.Client, url string) ([]byte, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
@@ -185,7 +189,7 @@ func getUneFois(ctx context.Context, url string) ([]byte, error) {
 	// Un User-Agent clair permet aux gestionnaires de l'API de savoir qui les appelle.
 	req.Header.Set("User-Agent", "peche-site-etudiant/2.0")
 
-	resp, err := client.Do(req)
+	resp, err := c.Do(req)
 	if err != nil {
 		if ctx.Err() != nil {
 			return nil, fmt.Errorf("délai dépassé") // c'est nous qui avons abandonné
